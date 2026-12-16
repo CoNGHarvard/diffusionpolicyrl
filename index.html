@@ -1,350 +1,119 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description"
-        content="Skills Transfer and Discovery for Sim-to-Real Learning: A Representation-Based Viewpoint">
-  <meta name="keywords" content="STEADY, Sim-to-Real">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Offline Imitation Learning upon Arbitrary Demonstrations by Pre-Training Dynamics Representations </title>
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag('js', new Date());
-
-    gtag('config', 'G-PYVRSFMDRL');
-  </script> -->
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./static/images/favicon.svg">
-  <link rel="stylesheet" media="all" href="//fonts.googleapis.com/css?family=Lora:400,400i,700,700i">
-  <link rel="stylesheet" media="all" href="//fonts.googleapis.com/css?family=Lexend">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
-  <script type="text/javascript">
-    window.MathJax = {
-        tex: {
-            macros: {
-                rbr: ["\\left({#1}\\right)", 1],  // Bold italic text (1 argument)
-                sbr: ["\\left[{#1}\\right]", 1],  // Bold italic text (1 argument)
-                EE: "\\mathbb{E}",
-                dpi: "d",
-                boldit: ["\\boldsymbol{#1}", 1],  // Bold italic text (1 argument)
-                vec: ["\\mathbf{#1}", 1],  // Bold vector notation (1 argument)
-                st: "\\text{s.t.\ }",
-                Pcal: "\\mathcal{P}",
-                Scal: "\\mathcal{S}",
-                Acal: "\\mathcal{A}"
-            }
-        }
-    };
-  </script> 
-  <script type="text/javascript" async
-    src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js">
-  </script>
-  <link rel="'icon" href="./static/images/favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Policy to Push Them All · Multi-task block pushing</title>
+<meta name="description" content="A single diffusion policy learns multi-task pushing from sparse rewards in simulation and transfers to a UR5e robot without fine-tuning.">
+<link rel="icon" href="static/paper/block.svg">
+<link rel="stylesheet" href="static/css/project.css">
+<script defer src="static/js/project.js"></script>
 </head>
-<body>
-
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
-  </div>
-  <div class="navbar-menu">
-    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
-      <!-- <span class="icon">
-          <i class="fas fa-home"></i>
-      </span> -->
-      </a>
-      
-      <!-- <div class="navbar-item has-dropdown is-hoverable">
-        <a class="navbar-link">
-          More Research
-        </a>
-        <div class="navbar-dropdown">
-          <a class="navbar-item" href="https://hypernerf.github.io">
-            HyperNeRF
-          </a>
-          <a class="navbar-item" href="https://nerfies.github.io">
-            Nerfies
-          </a>
-          <a class="navbar-item" href="https://latentfusion.github.io">
-            LatentFusion
-          </a>
-          <a class="navbar-item" href="https://photoshape.github.io">
-            PhotoShape
-          </a>
-        </div>
-      </div> -->
-    </div>
-
-  </div>
-</nav>
-
-
+<body id="top">
+<header><nav>
+<a class="brand" href="#top"><img src="static/paper/block.svg" width="32" height="32" alt="">Diffusion Policy RL</a>
+<div class="links"><a href="#demos">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#hardware">Hardware</a></div>
+<a class="pdf" href="static/paper/pushing.pdf" target="_blank" rel="noopener">Paper PDF <span>↗</span></a>
+</nav></header>
+<main>
 <section class="hero">
-  <div class="hero-body">
-    
-    <div class="container is-max-desktop">
-      <div class="colum is-centered">
-        <div class="columns is-centered has-text-centered">
-          <div>
-          </div>
-      </div>
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">One Policy to Push Them All: </h1>
-
-          <h2 class="subtitle is-3 publication-subtitle">
-            Reinforcement Learning with Diffusion Policy for Multi-Task Contact-Rich Manipulation </h2>
-          
-          <div class="is-size-5 publication-authors">
-            Anonymous submission to ICRA 2026
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<section class="hero teaser">
-  <div class="hero-body">
-    
-    <div class="container is-max-desktop">
-      <div class="colum is-centered">
-        <div class="columns is-centered has-text-centered">
-          <div>
-          </div>
-      </div>
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <div class="container is-max-desktop">
-            <div class="hero-body">
-              <h2 class="subtitle has-text-centered">
-                <strong>TL;DR:</strong> We train <strong> a single diffusion policy </strong> to solve multi-task block pushing.
-              </h2>
-              <video id="teaser" autoplay muted loop playsinline width="70%">
-                <source src="./static/videos/grid_slow.mp4"
-                        type="video/mp4">
-              </video>
-              <h2 class="subtitle has-text-centered">
-                Trained policy in Simulation.
-              </h2>
-              <!-- <video id="teaser" autoplay muted loop playsinline width="45%">
-                <source src="./static/videos/grid_random_goal.mp4"
-                        type="video/mp4">
-              </video> -->
-              <video id="teaser" autoplay muted loop playsinline width="100%">
-                <source src="./static/videos/speed_combined.mp4"
-                        type="video/mp4">
-              </video>
-              <h2 class="subtitle has-text-centered">
-                Zero-shot sim-to-real transfer to real-world block pushing with variable shapes, frictions, block weights, goal positions.
-              </h2>
-            </div>
-          </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- <section class="hero is-light is-small">
-  <div class="hero-body">
-    <div class="container">
-      <div id="results-carousel" class="carousel results-carousel">
-        <div class="item item-steve">
-          <video poster="" id="steve" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/steve.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-chair-tp">
-          <video poster="" id="chair-tp" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/chair-tp.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-shiba">
-          <video poster="" id="shiba" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/shiba.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-fullbody">
-          <video poster="" id="fullbody" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/fullbody.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-blueshirt">
-          <video poster="" id="blueshirt" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/blueshirt.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-mask">
-          <video poster="" id="mask" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/mask.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-coffee">
-          <video poster="" id="coffee" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/coffee.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-toby">
-          <video poster="" id="toby" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/toby2.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-      </div>
-    </div>
-  </div>
-</section> -->
-
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>
-            Diffusion policy has shown unprecedented performance in learning complex maneuvers for robots.  
-            However, most existing approaches rely on behavior cloning from expert trajectories, 
-            which limits their practicality due to the need for high-quality demonstrations. 
-          </p>
-          <p>
-            In this paper, we introduce a reinforcement learning (RL) framework to train <strong>a single diffusion policy</strong> for multiple contact-rich block-pushing tasks, 
-            eliminating the reliance on expert data. We propose energy-guided score matching to implement policy mirror descent for diffusion policies, 
-            bypassing the collection of expert demonstrations in behavior cloning. 
-            By incorporating curriculum learning and crafting observation and action spaces, our approach successfully learns diverse and complex multi-task pushing behaviors from sparse rewards in simulation—where conventional RL with unimodal policies fails. 
-          </p>
-          <p>
-            We further demonstrate that the trained diffusion policy transfers in <strong>zero-shot</strong> to real-world tasks with varying 
-            goal positions, block shapes, block weights, and surface frictions, highlighting its robustness, generality, and practical viability.
-          </p>
-            
-        </div>
-      </div>
-    </div>
-    <!--/ Abstract. -->
-
-    <!-- <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <div class="content has-text-justified">
-          <h2 class="title is-8">1. Offline Imitation Learning</h2>
-          <p>
-            Consider MDP \(\mathcal{M} = \langle\Scal,\Acal,\rho,\gamma \rangle\) with state space \(\Scal\), action space \(\Acal\), initial distribution \(\rho\) and discounted factor \(\gamma\). 
-            We consider offline IL using <strong>distribution matching</strong>, which is defined over the state-action visitation density,
-            $$
-            d^\pi(s):=(1-\gamma) \sum_{t=0}^{\infty} \gamma^t \operatorname{Pr}(s_t=s\mid s_0 \sim \rho,
-            a_t \sim \pi\left(s_t\right), s_{t+1} \sim P\left(\cdot\mid s_t, a_t\right),\forall t).
-            $$
-          </p>
-          <p>
-            Assume we have an expert dataset \(\mathcal{D}^{\exp}\) sampled from distribution \(d^{\exp}:\Delta\rbr{\Scal}\times\Delta\rbr{\Acal}\)
-          </p>
-
-          We model the offline imitation learning as distribution matching problems,
-          $$
-          \begin{aligned}
-          \min_{\pi, \dpi} &~  D_{f}\rbr{\dpi\| d^{\exp }}   = \EE_{(s, a)\sim d^{\exp}} \sbr{f\rbr{\frac{\dpi(s, a)}{d^{\exp}(s, a)}}}  \\ % \log\frac{\dpi(s)}{d^{\exp }(s)}
-          % \text{s.t.} & ~ \text{reverse recursion constraints in \eqref{eq:dsa_recursion}}
-          \st &~ \dpi\rbr{s', a'} = (1-\gamma) \rho\left(s'\right)\pi(a'| s')+\gamma\Pcal^\pi_* \dpi\rbr{s', a'}, \forall \rbr{s', a'}\in\Scal\times\Acal.
-          \end{aligned} 
-          $$
-        </div>
-      </div>
-    </div> -->
-
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Overview</h2>
-        
-      <div class="content has-text-centered">
-        
-        <p>
-          <img src="static/images/structure.png" alt="structure">
-        </p>
-        <p>
-          <img src="static/images/real_abstract3.png" alt="structure">
-        </p>
-      </div>
-      </div>
-    </div>
-  </div>
+<div>
+<div class="label"><i></i> Robotics &nbsp; / &nbsp; Online reinforcement learning</div>
+<h1>One policy to<br><em>push them all.</em></h1>
+<p class="lead">One diffusion policy learns to push different shapes from sparse rewards in simulation. It runs on a real robot without expert demonstrations or real-world fine-tuning.</p>
+<div class="authors">Haitong&nbsp;Ma<sup>1*</sup> &nbsp; Haldun&nbsp;Balim<sup>1*</sup> &nbsp; Yang&nbsp;Hu<sup>1</sup> &nbsp; Bo&nbsp;Dai<sup>2</sup> &nbsp; Na&nbsp;Li<sup>1</sup></div>
+<small>¹ Harvard University &nbsp; ² Georgia Institute of Technology &nbsp; * Equal contribution</small>
 </div>
-
+<a class="cover" href="#demos" aria-label="Watch real robot demonstrations">
+<img src="static/paper/real_setup.png" alt="UR5e arm pushing a red T-shaped block on a tabletop">
+<b><span>▶</span> Watch demos</b>
+</a>
 </section>
-
-
-<footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-      <a class="icon-link"
-         href="./static/videos/nerfies_paper.pdf">
-        <i class="fas fa-file-pdf"></i>
-      </a>
-      <a class="icon-link" href="https://github.com/keunhong" class="external-link" disabled>
-        <i class="fab fa-github"></i>
-      </a>
-    </div>
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-          <p>
-            This website is licensed under a <a rel="license"
-                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
-          <p>
-            This means you are free to borrow the <a
-              href="https://github.com/nerfies/nerfies.github.io">source code</a> of this website,
-            we just ask that you link back to this page in the footer.
-            Please remember to remove the analytics code included in the header of the website which
-            you do not want on your website.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</footer>
-
-</body>
-</html>
+<div class="metrics">
+<a href="#results"><strong>100%</strong><span>Simulation success<br>on T, C and L blocks</span></a>
+<a href="#shapes"><strong>61%</strong><span>Zero-shot success<br>on the unseen I-block</span></a>
+<a href="#hardware"><strong>9/9</strong><span>Hardware trials solved<br>in the SAC comparison</span></a>
+</div>
+<section id="demos">
+<div class="label">01 &nbsp; / &nbsp; Demonstrations</div>
+<h2>From simulation to the tabletop</h2>
+<div class="switch" role="group" aria-label="Choose a demonstration">
+<button aria-pressed="true">Real robot</button><button aria-pressed="false">Simulation</button><button aria-pressed="false">Random goals</button>
+</div>
+<div class="player">
+<video controls muted loop playsinline preload="metadata" poster="static/paper/speed_combined.jpg" aria-label="Hardware trials across surfaces"><source src="static/videos/speed_combined.webm" type="video/webm"><source src="static/videos/speed_combined.mp4" type="video/mp4"></video>
+<video hidden controls muted loop playsinline preload="none" poster="static/paper/grid_slow.jpg" aria-label="Multi-shape simulation"><source src="static/videos/grid_slow.webm" type="video/webm"><source src="static/videos/grid_slow.mp4" type="video/mp4"></video>
+<video hidden controls muted loop playsinline preload="none" poster="static/paper/grid_random_goal.jpg" aria-label="Simulation with varied goal poses"><source src="static/videos/grid_random_goal.webm" type="video/webm"><source src="static/videos/grid_random_goal.mp4" type="video/mp4"></video>
+</div>
+<p id="caption" aria-live="polite">The same controller pushes blocks across different surfaces, weights and goal poses.</p>
+</section>
+<section id="method">
+<div class="label">02 &nbsp; / &nbsp; Method</div>
+<h2>How does the robot learn where to push?</h2>
+<p>A push can move a block closer to its target while turning it the wrong way. Several contact points might work. A diffusion policy can represent these alternatives, and a critic estimates which actions will help the robot finish the task.</p>
+<div class="steps">
+<article><img loading="lazy" src="static/paper/obs.png" alt="Vectors from the block to the pusher and the goal"><h3>Use the block as the reference</h3><p>Six numbers describe the pusher and goal relative to the block. Four more encode its shape. The controller chooses a velocity in the goal frame and rotates it into world coordinates.</p></article>
+<article><img loading="lazy" src="static/paper/curriculum.png" alt="The region of initial positions expands around the goal"><h3>Start close to the goal</h3><p>The robot only gets feedback when it succeeds. Starting close makes early successes possible. After 50 successes, the starting region expands, over 10 stages in total.</p></article>
+<article><img loading="lazy" src="static/paper/shape_encoding.png" alt="The four shape parameters for T, C and L blocks"><h3>Share experience across shapes</h3><p>One actor learns from all three training shapes. Reweighted score matching (RSM) gives promising actions more influence when the diffusion model learns to denoise them.</p></article>
+</div>
+<details><summary>Inside the actor–critic update</summary>
+<ol><li>Collect transitions with the current controller. The stage cost is −1 on reaching the goal and 0 otherwise. End the episode on success.</li>
+<li>Train a critic on replay data using the Bellman residual. For each sampled state, draw several candidate actions from the current policy.</li>
+<li>Weight each action by its estimated cost-to-go. The temperature λ controls how strongly the update favors lower costs.</li></ol>
+<div class="formula">wᵢ = exp(−Qᵢ / λ) / ∑ⱼ exp(−Qⱼ / λ)</div>
+<p>Add diffusion noise and minimize the weighted denoising loss. With exact importance weights, this fits the target of a KL-regularized policy update. In practice the critic and the finite set of candidates introduce approximation error.</p></details>
+<details><summary>What can transfer without new training?</summary><p>When planar translations and rotations preserve the dynamics, costs and admissible actions, moving the entire scene leaves the relative observation unchanged. The commanded velocity rotates with the goal. Under these assumptions the transformed task has the same expected cost. Changes in shape, mass and friction fall outside this argument, so the experiments test them separately.</p></details>
+</section>
+<section id="results">
+<div class="label">03 &nbsp; / &nbsp; Simulation</div>
+<h2>Which policies solve the task?</h2>
+<p>RSM reached the goal in 24.6 steps on average. Each method trained in PyMunk for 4 million interactions across three seeds, with 100 randomized tests per trained controller. Episodes ended on success or at 300 steps.</p>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>Success (%) ↑</th><th>Episode length ↓</th></tr></thead>
+<tbody>
+<tr class="ours"><th>RSM (ours)</th><td>100.0 ± 0.0</td><td>24.6 ± 8.6</td></tr>
+<tr><th>DACER</th><td>96.0 ± 2.1</td><td>32.2 ± 24.7</td></tr>
+<tr><th>QSM</th><td>87.7 ± 3.8</td><td>65.4 ± 75.5</td></tr>
+<tr><th>SAC</th><td>66.3 ± 12.2</td><td>118.9 ± 130.0</td></tr>
+<tr><th>QVPO</th><td>58.3 ± 20.8</td><td>108.9 ± 131.1</td></tr>
+<tr><th>TD3</th><td>0 ± 0</td><td>300 ± 0</td></tr>
+<tr><th>PPO</th><td>0 ± 0</td><td>300 ± 0</td></tr>
+</tbody></table></div>
+<h3 id="shapes">Can it push a shape it has never seen?</h3>
+<p>The I-block was held out during training. RSM solved 61% of those trials without further training. The frames below show how each shape approaches its green target.</p>
+<div class="examples">
+<figure><figcaption><b>T-block</b> RSM 100% &nbsp; · &nbsp; SAC 0%</figcaption><img loading="lazy" src="static/paper/visu_rand_goal34_combined.png" alt="Five frames of the T-block moving to its target"></figure>
+<figure><figcaption><b>C-block</b> RSM 100% &nbsp; · &nbsp; SAC 100%</figcaption><img loading="lazy" src="static/paper/visu_rand_goal6_combined.png" alt="Five frames of the C-block moving to its target"></figure>
+<figure><figcaption><b>L-block</b> RSM 100% &nbsp; · &nbsp; SAC 99%</figcaption><img loading="lazy" src="static/paper/visu_rand_goal32_combined.png" alt="Five frames of the L-block moving to its target"></figure>
+<figure><figcaption><b>I-block</b> RSM 61% &nbsp; · &nbsp; SAC 0%</figcaption><img loading="lazy" src="static/paper/visu_eye1_combined.png" alt="Five frames of the I-block moving to its target"></figure>
+</div>
+<details><summary>Ablations · What happens without the curriculum or relative coordinates?</summary>
+<p>Starting everywhere at once or describing poses in world coordinates slowed learning. With either change RSM still learned to solve some trials, while SAC stayed near zero success.</p>
+<div class="examples"><img loading="lazy" src="static/paper/ablation_rsm.png" alt="RSM learning curves with and without each component"><img loading="lazy" src="static/paper/ablation_sac.png" alt="SAC success stays near zero in both ablations"></div></details>
+</section>
+<section id="hardware">
+<div class="label">04 &nbsp; / &nbsp; Hardware</div>
+<h2>Nine trials on a real robot</h2>
+<p>A UR5e arm pushed the blocks while an Intel RealSense D435 tracked their pose. RSM solved all nine trials in the hardware comparison. SAC solved six, missing all three T-block trials.</p>
+<div class="scroll"><table>
+<thead><tr><th>Block</th><th>Policy</th><th>Success</th><th>Distance (m)</th><th>Steps</th></tr></thead>
+<tbody>
+<tr class="ours"><th>T</th><td>RSM</td><td>3/3</td><td>1.00</td><td>15.67</td></tr>
+<tr><th>T</th><td>SAC</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr class="ours"><th>C</th><td>RSM</td><td>3/3</td><td>1.11</td><td>17.67</td></tr>
+<tr><th>C</th><td>SAC</td><td>3/3</td><td>2.48</td><td>40.33</td></tr>
+<tr class="ours"><th>L</th><td>RSM</td><td>3/3</td><td>1.39</td><td>22.67</td></tr>
+<tr><th>L</th><td>SAC</td><td>3/3</td><td>1.46</td><td>24</td></tr>
+</tbody></table></div>
+<small>Distance and step counts exclude failed trials.</small>
+<details><summary>Which way does the robot push at the end?</summary>
+<p>A separate analysis grouped successful trials by final push direction. Hardware runs concentrated on fewer directions. For the L-block, all 27 hardware runs finished from the top. Whether this consistency helps compensate for differences in contact dynamics remains an open question.</p>
+<div class="scroll"><table>
+<caption>Counts in order of top, left, right and bottom</caption>
+<thead><tr><th>Block</th><th>Simulation (100)</th><th>Hardware (27)</th></tr></thead>
+<tbody><tr><th>T</th><td>54 / 38 / 0 / 8</td><td>24 / 0 / 3 / 0</td></tr>
+<tr><th>C</th><td>44 / 25 / 6 / 25</td><td>18 / 0 / 0 / 9</td></tr>
+<tr><th>L</th><td>28 / 25 / 22 / 25</td><td>27 / 0 / 0 / 0</td></tr></tbody></table></div></details>
+</section>
+<footer><a href="static/paper/pushing.pdf" target="_blank" rel="noopener">A Single Diffusion-Policy Controller for Multi-Task Block Pushing with Zero-Shot Sim-to-Real Transfer ↗</a><a href="#top">Back to top ↑</a></footer>
+</main></body></html>
